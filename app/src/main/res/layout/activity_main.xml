@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F4F6F8"
+    android:fillViewport="true"
+    android:layoutDirection="rtl">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Family Route"
+            android:textColor="#0B3B33"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="روتر خانگی روی وای‌فای: اینترنت هر آیفون از IP خودش مدیریت می‌شود."
+            android:textColor="#51606B"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="سرویس خاموش است"
+            android:textColor="#7A2020"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTabletIp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="IP تبلت در وای‌فای: —"
+            android:textColor="#51606B"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvActiveServer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="سرور فعال: کانفیگ دستی"
+            android:textColor="#51606B"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="کانفیگ V2Ray"
+            android:textColor="#0B3B33"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="لینک vless/vmess/trojan/ss یا JSON کامل کانفیگ را اینجا بگذارید. کانفیگ فقط روی همین تبلت ذخیره می‌شود."
+            android:textColor="#51606B"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etConfig"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="vless://... یا vmess://... یا { &quot;outbounds&quot;: [...] }"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="3"
+            android:maxLines="8"
+            android:gravity="start|top"
+            android:textDirection="ltr"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="ذخیره کانفیگ" />
+
+        <Button
+            android:id="@+id/btnTest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="آزمون اتصال" />
+
+        <TextView
+            android:id="@+id/tvTestResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text=""
+            android:textColor="#51606B"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="سابسکریپشن هدیفای"
+            android:textColor="#0B3B33"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="نشانی سابسکریپشن را بگذارید تا لیست سرورها گرفته شود و خودکار کم‌ترین پینگ انتخاب شود. فقط سرورهای vless / vmess / trojan / ss پشتیبانی می‌شوند."
+            android:textColor="#51606B"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etSubUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="https://.../sub/..."
+            android:inputType="textUri"
+            android:textDirection="ltr"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnSubFetch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="دریافت سابسکریپشن و انتخاب بهترین پینگ" />
+
+        <Button
+            android:id="@+id/btnSubBest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="آزمون دوباره و انتخاب بهترین پینگ" />
+
+        <TextView
+            android:id="@+id/tvSubStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text=""
+            android:textColor="#51606B"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="گوشی ۱"
+            android:textColor="#0B3B33"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etD1Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="نام گوشی"
+            android:inputType="text"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etD1Ip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="IP رزروشده در روتر، مثلاً 192.168.1.101"
+            android:inputType="textNoSuggestions"
+            android:textDirection="ltr"
+            android:textSize="14sp" />
+
+        <CheckBox
+            android:id="@+id/cbD1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="فعال باشد"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvD1Pac"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="—"
+            android:textColor="#0B4F6C"
+            android:textSize="12sp"
+            android:textDirection="ltr"
+            android:textIsSelectable="true" />
+
+        <Button
+            android:id="@+id/btnD1Copy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="کپی نشانی PAC گوشی ۱" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="گوشی ۲"
+            android:textColor="#0B3B33"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etD2Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="نام گوشی"
+            android:inputType="text"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etD2Ip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="IP رزروشده در روتر، مثلاً 192.168.1.102"
+            android:inputType="textNoSuggestions"
+            android:textDirection="ltr"
+            android:textSize="14sp" />
+
+        <CheckBox
+            android:id="@+id/cbD2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="فعال باشد"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvD2Pac"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="—"
+            android:textColor="#0B4F6C"
+            android:textSize="12sp"
+            android:textDirection="ltr"
+            android:textIsSelectable="true" />
+
+        <Button
+            android:id="@+id/btnD2Copy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="کپی نشانی PAC گوشی ۲" />
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="روشن کردن سرویس"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="خاموش کردن سرویس"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="راه‌اندازی روی آیفون"
+            android:textColor="#0B3B33"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="۱) در روتر خانه به هر آیفون یک IP ثابت (رزرو) بدهید و همان را بالا وارد کنید؛ هر دو گوشی و تبلت باید به یک وای‌فای وصل باشند. تبلت باید روشن بماند.\n\n۲) در آیفون: تنظیمات ← وای‌فای ← دکمه ⓘ کنار شبکه ← Configure Proxy ← Automatic ← نشانی PAC همان گوشی را وارد کنید (از دکمه کپی بالا بردارید).\n\n۳) برای لغو: همان مسیر را باز کنید و Configure Proxy را Off کنید. اگر سرویس را در تبلت خاموش کنید، آیفون‌ها بدون پراکسی مستقیم وصل می‌شوند.\n\n۴) برنامه‌هایی که تنظیمات پراکسی وای‌فای را نادیده می‌گیرند (مثلاً ممکن است خود اپ اینستاگرام) مستقیم وصل می‌شوند و از این مسیر رد نمی‌شوند؛ سافاری و برنامه‌های سازگار با پراکسی سیستم از مسیر تبلت عبور می‌کنند.\n\n۵) با این روش اینستاگرام (و CDN آن) از تونل V2Ray و ایتا و بقیه دامنه‌ها مستقیم می‌روند."
+            android:textColor="#3E4C59"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="محدودیت‌ها"
+            android:textColor="#0B3B33"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="• آیفون اجازه نمی‌دهد اپ دیگری تنظیمات وای‌فای را از راه دور عوض کند؛ برای هر شبکه باید یک‌بار پراکسی را دستی تنظیم کنید (یا از پروفایل مدیریتی استفاده کنید).\n• مسیریابی بر اساس دامنه است، نه برنامه؛ تشخیص «کدام اپ» در این نسخه انجام نمی‌شود.\n• ترافیک UDP/QUIC از پراکسی HTTP عبور نمی‌کند و مستقیم می‌رود.\n• اگر IP رزروشده گوشی عوض شود، گوشی ۴۰۳ می‌گیرد؛ IP را در روتر ثابت نگه دارید."
+            android:textColor="#3E4C59"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="12dp"
+            android:text="نسخه ۱.۱"
+            android:textColor="#829AB1"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
