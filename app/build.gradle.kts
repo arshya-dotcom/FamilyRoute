@@ -1,5 +1,6 @@
 import java.net.URI
 import java.security.MessageDigest
+import java.util.Base64
 import org.gradle.api.GradleException
 
 plugins {
@@ -50,7 +51,7 @@ val prepareDebugKeystore = tasks.register("prepareDebugKeystore") {
         val target = debugKeystoreFile.get().asFile
         target.parentFile.mkdirs()
         val text = source.asFile.readText().filterNot { it.isWhitespace() }
-        target.writeBytes(java.util.Base64.getDecoder().decode(text))
+        target.writeBytes(Base64.getDecoder().decode(text))
     }
 }
 
