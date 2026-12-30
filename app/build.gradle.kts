@@ -37,6 +37,23 @@ val downloadLibV2ray = tasks.register("downloadLibV2ray") {
     }
 }
 
+// The shared debug signing key is kept base64-encoded in the repository so every build
+// (local and CI) signs with the same certificate and newer versions install as updates.
+val debugKeystoreFile = layout.buildDirectory.file("signing/debug.keystore")
+
+val prepareDebugKeystore = tasks.register("prepareDebugKeystore") {
+    description = "Decodes signing/debug.keystore.b64 into the build directory."
+    val source = rootProject.layout.projectDirectory.file("signing/debug.keystore.b64")
+    inputs.file(source)
+    outputs.file(debugKeystoreFile)
+    doLast {
+        val target = debugKeystoreFile.get().asFile
+        target.parentFile.mkdirs()
+        val text = source.asFile.readText().filterNot { it.isWhitespace() }
+        target.writeBytes(java.util.Base64.getDecoder().decode(text))
+    }
+}
+
 android {
     namespace = "ir.familyroute.app"
     compileSdk = 35
@@ -52,7 +69,19 @@ android {
         }
     }
 
+    signingConfigs {
+        create("sharedDebug") {
+            storeFile = debugKeystoreFile.get().asFile
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("sharedDebug")
+        }
         release {
             isMinifyEnabled = false
         }
@@ -71,6 +100,9 @@ android {
 tasks.configureEach {
     if (name == "preBuild" || name.contains("AarMetadata") || name.startsWith("compile") || name.startsWith("merge")) {
         dependsOn(downloadLibV2ray)
+    }
+    if (name == "preBuild" || name.startsWith("validateSigning")) {
+        dependsOn(prepareDebugKeystore)
     }
 }
 
