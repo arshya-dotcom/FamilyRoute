@@ -63,11 +63,12 @@ android {
         applicationId = "ir.familyroute.app"
         minSdk = 21
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.4.2"
+        versionCode = 10
+        versionName = "1.4.3"
         ndk {
-            val legacyArm = providers.gradleProperty("legacyArm").orNull == "true"
-            abiFilters.addAll(if (legacyArm) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64"))
+            // One universal APK for every device: armeabi-v7a covers old 32-bit
+            // phones, arm64-v8a modern ones, x86/x86_64 emulators and tablets.
+            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64"))
         }
     }
 

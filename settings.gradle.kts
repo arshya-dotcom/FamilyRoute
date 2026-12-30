@@ -16,4 +16,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "FamilyRoute"
 include(":app")
-include(":installtest")
