@@ -63,14 +63,27 @@ object ConfigStore {
         return if (active.isNotBlank()) active else configText(c)
     }
 
+    /** Manual IP entry was removed; forget IPs saved by older versions so only easy pairing connects. */
+    fun clearLegacyManualIps(c: Context) {
+        val p = prefs(c)
+        if (p.getBoolean("pairing_only_migrated", false)) return
+        p.edit()
+            .remove("d1_ip")
+            .remove("d2_ip")
+            .putBoolean("d1_enabled", false)
+            .putBoolean("d2_enabled", false)
+            .putBoolean("pairing_only_migrated", true)
+            .apply()
+    }
+
     fun device(c: Context, index: Int): Device {
         val p = prefs(c)
         val prefix = "d$index"
         val defaultName = if (index == 1) "گوشی من" else "گوشی مادر"
-        val defaultIp = if (index == 1) "192.168.1.101" else "192.168.1.102"
+        val defaultIp = ""
         val name = p.getString(prefix + "_name", defaultName) ?: defaultName
         val ip = p.getString(prefix + "_ip", defaultIp) ?: defaultIp
-        val enabled = p.getBoolean(prefix + "_enabled", true)
+        val enabled = p.getBoolean(prefix + "_enabled", false)
         var token = p.getString(prefix + "_token", null)
         if (token.isNullOrEmpty()) {
             token = UUID.randomUUID().toString().replace("-", "").take(16)

@@ -80,6 +80,11 @@ class RouteService : Service() {
         }
         createChannel()
         startForeground(NOTIFICATION_ID, buildNotification("در حال آماده‌سازی…"))
+        if (running && !starting && intent?.getBooleanExtra("applyPair", false) == true) {
+            gate?.stop()
+            pac?.stop()
+            running = false
+        }
         if (running) {
             val ip = tabletIp()
             updateNotification(if (ip.isEmpty()) "فعال" else "فعال — $ip")
@@ -110,7 +115,7 @@ class RouteService : Service() {
                 allowed.add(ip)
                 ipToUpstream[ip] = V2RayConfigBuilder.inboundPort(d.index)
             }
-            if (allowed.isEmpty()) throw V2RayConfigBuilder.BuildException("IP هیچ گوشی‌ای فعال و درست نیست")
+            if (allowed.isEmpty()) throw V2RayConfigBuilder.BuildException("هیچ گوشی‌ای با اتصال آسان وصل نشده")
             if (ipToUpstream.size != validCount) throw V2RayConfigBuilder.BuildException("IP دو گوشی نباید یکی باشد")
 
             val hostIp = tabletIp()
@@ -123,7 +128,7 @@ class RouteService : Service() {
             pac = PacServer(
                 V2RayConfigBuilder.PAC_PORT,
                 allowed,
-                devices.filter { it.enabled }.associate { it.token to it.name },
+                devices.filter { it.enabled && V2RayConfigBuilder.isValidIpv4(it.ip) }.associate { it.token to it.name },
                 hostIp,
                 V2RayConfigBuilder.GATE_PORT,
                 V2RayConfigBuilder.TUNNEL_DOMAINS

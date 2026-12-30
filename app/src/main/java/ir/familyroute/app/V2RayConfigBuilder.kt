@@ -44,7 +44,7 @@ object V2RayConfigBuilder {
             rules.put(domainRule(tag, DIRECT_DOMAINS, "direct"))
             active++
         }
-        if (active == 0) throw BuildException("حداقل یک گوشی را فعال کن و IP درست وارد کن")
+        if (active == 0) throw BuildException("حداقل یک گوشی را با اتصال آسان آیفون وصل کن")
 
         val root = JSONObject()
         root.put("log", JSONObject().put("loglevel", "warning"))

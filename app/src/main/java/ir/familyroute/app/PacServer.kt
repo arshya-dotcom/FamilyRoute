@@ -78,6 +78,18 @@ class PacServer(
             val line = readLine(input)
             val out = socket.getOutputStream()
             if (line == null) return
+            // Consume all headers before closing so unread bytes cannot reset the response.
+            var end = 1 // readLine already consumed the first newline
+            var remaining = 32 * 1024
+            while (end != 2) {
+                if (remaining-- <= 0) return
+                when (input.read()) {
+                    -1 -> return
+                    '\n'.code -> end++
+                    '\r'.code -> Unit
+                    else -> end = 0
+                }
+            }
             if (ip !in allowedIps) {
                 respond(out, 403, "Forbidden", "text/plain; charset=utf-8")
                 return

@@ -47,6 +47,13 @@
             android:textColor="#51606B"
             android:textSize="13sp" />
 
+        <Button
+            android:id="@+id/quickPair"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="اتصال آسان آیفون روی همین وای‌فای" />
+
         <TextView
             android:id="@+id/tvActiveServer"
             android:layout_width="match_parent"
@@ -177,40 +184,14 @@
             android:inputType="text"
             android:textSize="14sp" />
 
-        <EditText
-            android:id="@+id/etD1Ip"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:hint="IP رزروشده در روتر، مثلاً 192.168.1.101"
-            android:inputType="textNoSuggestions"
-            android:textDirection="ltr"
-            android:textSize="14sp" />
-
-        <CheckBox
-            android:id="@+id/cbD1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="فعال باشد"
-            android:textSize="14sp" />
-
         <TextView
             android:id="@+id/tvD1Pac"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="—"
+            android:text="هنوز وصل نشده"
             android:textColor="#0B4F6C"
-            android:textSize="12sp"
-            android:textDirection="ltr"
-            android:textIsSelectable="true" />
-
-        <Button
-            android:id="@+id/btnD1Copy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="کپی نشانی PAC گوشی ۱" />
+            android:textSize="13sp" />
 
         <TextView
             android:layout_width="match_parent"
@@ -230,40 +211,14 @@
             android:inputType="text"
             android:textSize="14sp" />
 
-        <EditText
-            android:id="@+id/etD2Ip"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:hint="IP رزروشده در روتر، مثلاً 192.168.1.102"
-            android:inputType="textNoSuggestions"
-            android:textDirection="ltr"
-            android:textSize="14sp" />
-
-        <CheckBox
-            android:id="@+id/cbD2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="فعال باشد"
-            android:textSize="14sp" />
-
         <TextView
             android:id="@+id/tvD2Pac"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="—"
+            android:text="هنوز وصل نشده"
             android:textColor="#0B4F6C"
-            android:textSize="12sp"
-            android:textDirection="ltr"
-            android:textIsSelectable="true" />
-
-        <Button
-            android:id="@+id/btnD2Copy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="کپی نشانی PAC گوشی ۲" />
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnStart"
@@ -294,7 +249,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="۱) در روتر خانه به هر آیفون یک IP ثابت (رزرو) بدهید و همان را بالا وارد کنید؛ هر دو گوشی و تبلت باید به یک وای‌فای وصل باشند. تبلت باید روشن بماند.\n\n۲) در آیفون: تنظیمات ← وای‌فای ← دکمه ⓘ کنار شبکه ← Configure Proxy ← Automatic ← نشانی PAC همان گوشی را وارد کنید (از دکمه کپی بالا بردارید).\n\n۳) برای لغو: همان مسیر را باز کنید و Configure Proxy را Off کنید. اگر سرویس را در تبلت خاموش کنید، آیفون‌ها بدون پراکسی مستقیم وصل می‌شوند.\n\n۴) برنامه‌هایی که تنظیمات پراکسی وای‌فای را نادیده می‌گیرند (مثلاً ممکن است خود اپ اینستاگرام) مستقیم وصل می‌شوند و از این مسیر رد نمی‌شوند؛ سافاری و برنامه‌های سازگار با پراکسی سیستم از مسیر تبلت عبور می‌کنند.\n\n۵) با این روش اینستاگرام (و CDN آن) از تونل V2Ray و ایتا و بقیه دامنه‌ها مستقیم می‌روند."
+            android:text="۱) تبلت و آیفون را به یک وای‌فای مشترک وصل کن. نیازی به رزرو IP در روتر یا وارد کردن دستی IP نیست.\n\n۲) روی تبلت دکمهٔ «اتصال آسان آیفون روی همین وای‌فای» را بزن و گوشی ۱ یا ۲ را انتخاب کن. نشانی کوتاهی نمایش داده می‌شود؛ آن را در Safari همان آیفون باز کن.\n\n۳) کد چهاررقمی که در Safari دیده می‌شود باید با کد روی تبلت یکی باشد؛ دکمهٔ «تأیید و اتصال» را بزن. سپس نشانی PAC نمایش داده‌شده در Safari را کپی کن و در آیفون: تنظیمات ← وای‌فای ← دکمه ⓘ کنار شبکه ← Configure Proxy ← Automatic ← URL وارد کن و Save بزن.\n\n۴) برای گوشی دوم همین مراحل را تکرار کن.\n\n۵) برای لغو: همان مسیر وای‌فای را باز کن و Configure Proxy را Off کن. اگر سرویس تبلت خاموش شود، آیفون‌ها بدون پراکسی مستقیم وصل می‌شوند.\n\n۶) برنامه‌هایی که تنظیمات پراکسی وای‌فای را نادیده می‌گیرند (مثلاً ممکن است خود اپ اینستاگرام) مستقیم وصل می‌شوند و از این مسیر رد نمی‌شوند؛ سافاری و برنامه‌های سازگار با پراکسی سیستم از مسیر تبلت عبور می‌کنند.\n\n۷) با این روش اینستاگرام (و CDN آن) از تونل V2Ray و ایتا و بقیه دامنه‌ها مستقیم می‌روند."
             android:textColor="#3E4C59"
             android:textSize="13sp" />
 
@@ -311,7 +266,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="• آیفون اجازه نمی‌دهد اپ دیگری تنظیمات وای‌فای را از راه دور عوض کند؛ برای هر شبکه باید یک‌بار پراکسی را دستی تنظیم کنید (یا از پروفایل مدیریتی استفاده کنید).\n• مسیریابی بر اساس دامنه است، نه برنامه؛ تشخیص «کدام اپ» در این نسخه انجام نمی‌شود.\n• ترافیک UDP/QUIC از پراکسی HTTP عبور نمی‌کند و مستقیم می‌رود.\n• اگر IP رزروشده گوشی عوض شود، گوشی ۴۰۳ می‌گیرد؛ IP را در روتر ثابت نگه دارید."
+            android:text="• آیفون اجازه نمی‌دهد اپ دیگری تنظیمات وای‌فای را از راه دور عوض کند؛ برای هر شبکه باید یک‌بار پراکسی را دستی تنظیم کنید (یا از پروفایل مدیریتی استفاده کنید).\n• اتصال فقط روی وای‌فای مشترک کار می‌کند؛ تبلت و آیفون باید به یک شبکه باشند و تبلت روشن بماند.\n• مسیریابی بر اساس دامنه است، نه برنامه؛ تشخیص «کدام اپ» در این نسخه انجام نمی‌شود.\n• ترافیک UDP/QUIC از پراکسی HTTP عبور نمی‌کند و مستقیم می‌رود.\n• اگر IP آیفون عوض شود، دوباره «اتصال آسان آیفون» را بزن."
             android:textColor="#3E4C59"
             android:textSize="13sp" />
 
@@ -320,7 +275,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="12dp"
-            android:text="نسخه ۱.۳.۲"
+            android:text="نسخه ۱.۴.۰"
             android:textColor="#829AB1"
             android:textSize="12sp" />
     </LinearLayout>

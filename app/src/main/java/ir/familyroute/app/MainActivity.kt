@@ -2,9 +2,6 @@ package ir.familyroute.app
 
 import android.Manifest
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -12,7 +9,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -34,13 +30,9 @@ class MainActivity : Activity() {
     private lateinit var tvSubStatus: TextView
 
     private lateinit var etD1Name: EditText
-    private lateinit var etD1Ip: EditText
-    private lateinit var cbD1: CheckBox
     private lateinit var tvD1Pac: TextView
 
     private lateinit var etD2Name: EditText
-    private lateinit var etD2Ip: EditText
-    private lateinit var cbD2: CheckBox
     private lateinit var tvD2Pac: TextView
 
     private val handler = Handler(Looper.getMainLooper())
@@ -59,12 +51,8 @@ class MainActivity : Activity() {
         btnSubBest = findViewById(R.id.btnSubBest)
         tvSubStatus = findViewById(R.id.tvSubStatus)
         etD1Name = findViewById(R.id.etD1Name)
-        etD1Ip = findViewById(R.id.etD1Ip)
-        cbD1 = findViewById(R.id.cbD1)
         tvD1Pac = findViewById(R.id.tvD1Pac)
         etD2Name = findViewById(R.id.etD2Name)
-        etD2Ip = findViewById(R.id.etD2Ip)
-        cbD2 = findViewById(R.id.cbD2)
         tvD2Pac = findViewById(R.id.tvD2Pac)
 
         findViewById<Button>(R.id.btnSave).setOnClickListener {
@@ -77,12 +65,15 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnTest).setOnClickListener { testConnection() }
         findViewById<Button>(R.id.btnSubFetch).setOnClickListener { fetchSubscription() }
         findViewById<Button>(R.id.btnSubBest).setOnClickListener { selectBestServer() }
-        findViewById<Button>(R.id.btnD1Copy).setOnClickListener { copyText(tvD1Pac) }
-        findViewById<Button>(R.id.btnD2Copy).setOnClickListener { copyText(tvD2Pac) }
         findViewById<Button>(R.id.btnStart).setOnClickListener { startRoute() }
         findViewById<Button>(R.id.btnStop).setOnClickListener { stopRoute() }
 
+        findViewById<Button>(R.id.quickPair).setOnClickListener {
+            android.app.AlertDialog.Builder(this).setTitle("کدام آیفون را وصل می‌کنی؟")
+                .setItems(arrayOf("گوشی ۱", "گوشی ۲")) { _, i -> pair(i + 1) }.show()
+        }
         requestNotificationPermission()
+        ConfigStore.clearLegacyManualIps(this)
         loadAll()
     }
 
@@ -105,12 +96,8 @@ class MainActivity : Activity() {
         etSubUrl.setText(ConfigStore.subscriptionUrl(this))
         val d1 = ConfigStore.device(this, 1)
         etD1Name.setText(d1.name)
-        etD1Ip.setText(d1.ip)
-        cbD1.isChecked = d1.enabled
         val d2 = ConfigStore.device(this, 2)
         etD2Name.setText(d2.name)
-        etD2Ip.setText(d2.ip)
-        cbD2.isChecked = d2.enabled
         loadPacUrls()
         updateSubStatus()
         refreshStatus()
@@ -118,26 +105,34 @@ class MainActivity : Activity() {
 
     private fun saveAll() {
         ConfigStore.saveConfigText(this, etConfig.text.toString().trim())
+        val d1 = ConfigStore.device(this, 1)
         ConfigStore.saveDevice(
             this, 1,
             etD1Name.text.toString().trim().ifEmpty { "گوشی من" },
-            etD1Ip.text.toString().trim(),
-            cbD1.isChecked
+            d1.ip,
+            d1.enabled
         )
+        val d2 = ConfigStore.device(this, 2)
         ConfigStore.saveDevice(
             this, 2,
             etD2Name.text.toString().trim().ifEmpty { "گوشی مادر" },
-            etD2Ip.text.toString().trim(),
-            cbD2.isChecked
+            d2.ip,
+            d2.enabled
         )
         loadPacUrls()
     }
 
     private fun loadPacUrls() {
-        val d1 = ConfigStore.device(this, 1)
-        val d2 = ConfigStore.device(this, 2)
-        tvD1Pac.text = if (d1.enabled) pacUrl(d1.token) else "این گوشی غیرفعال است"
-        tvD2Pac.text = if (d2.enabled) pacUrl(d2.token) else "این گوشی غیرفعال است"
+        tvD1Pac.text = deviceStatus(ConfigStore.device(this, 1))
+        tvD2Pac.text = deviceStatus(ConfigStore.device(this, 2))
+    }
+
+    private fun deviceStatus(d: ConfigStore.Device): String {
+        return if (d.enabled && V2RayConfigBuilder.isValidIpv4(d.ip)) {
+            "وصل شده — IP: ${d.ip}"
+        } else {
+            "هنوز وصل نشده — از دکمهٔ «اتصال آسان آیفون» استفاده کن"
+        }
     }
 
     private fun pacUrl(token: String): String {
@@ -161,7 +156,57 @@ class MainActivity : Activity() {
         showActiveServer()
     }
 
-    private fun startRoute() {
+    private var pairing: android.app.AlertDialog? = null
+
+    override fun onStop() {
+        pairing?.dismiss()
+        super.onStop()
+    }
+
+    private fun pair(index: Int) {
+        val host = RouteService.tabletIp()
+        if (host.isBlank()) return toast("تبلت را به وای‌فای آیفون وصل کن")
+        if (etConfig.text.isBlank() && ConfigStore.effectiveConfigText(this).isBlank())
+            return toast("اول سرور را انتخاب کن")
+        val url = pacUrl(ConfigStore.device(this, index).token)
+        val dialog = android.app.AlertDialog.Builder(this).setTitle("اتصال گوشی $index")
+            .setMessage("در حال آماده‌سازی…").setNegativeButton("لغو", null).show()
+        pairing = dialog
+        val page = PairPage(host, url)
+        dialog.setOnDismissListener { page.close() }
+        Thread {
+            try {
+                page.use {
+                    it.serve({ address -> runOnUiThread {
+                        if (dialog.isShowing) dialog.setMessage("هر دو دستگاه روی یک وای‌فای باشند. پراکسی آیفون را Off کن و تا دو دقیقه این نشانی را در Safari باز کن:\n\n\u200e$address")
+                    } }, { ip, pin -> runOnUiThread {
+                        if (dialog.isShowing) {
+                            dialog.dismiss()
+                            pairing = android.app.AlertDialog.Builder(this).setTitle("کد روی آیفون: $pin")
+                                .setMessage("فقط اگر همین کد را در Safari می‌بینی، جایگزینی گوشی $index را تأیید کن. سرویس دوباره راه‌اندازی می‌شود.")
+                                .setNegativeButton("لغو", null)
+                                .setPositiveButton("تأیید و اتصال") { _, _ ->
+                                    val other = ConfigStore.device(this, if (index == 1) 2 else 1)
+                                    if (RouteService.tabletIp() != host) toast("شبکه عوض شد؛ دوباره وصل کن")
+                                    else if (other.enabled && V2RayConfigBuilder.isValidIpv4(other.ip) && other.ip.trim() == ip) toast("این آیفون در بخش گوشی دیگر ثبت شده است")
+                                    else {
+                                        val current = ConfigStore.device(this, index)
+                                        val name = (if (index == 1) etD1Name else etD2Name).text.toString().trim().ifEmpty { current.name }
+                                        ConfigStore.saveDevice(this, index, name, ip, true)
+                                        loadPacUrls()
+                                        startRoute(true)
+                                    }
+                                }.show()
+                        }
+                    } })
+                }
+            } catch (_: java.io.IOException) {
+                runOnUiThread { if (dialog.isShowing) dialog.setMessage("زمان اتصال تمام شد یا اتصال برقرار نشد. وای‌فای مهمان نباشد و هر دو دستگاه روی یک شبکه باشند. دوباره امتحان کن.") }
+            }
+        }.start()
+    }
+
+    private fun startRoute(applyPair: Boolean = false) {
         saveAll()
         if (ConfigStore.effectiveConfigText(this).isBlank()) {
             toast("اول کانفیگ V2Ray را وارد کنید یا از سابسکریپشن سرور انتخاب کنید")
@@ -172,11 +217,12 @@ class MainActivity : Activity() {
         val anyValid = (d1.enabled && V2RayConfigBuilder.isValidIpv4(d1.ip)) ||
             (d2.enabled && V2RayConfigBuilder.isValidIpv4(d2.ip))
         if (!anyValid) {
-            toast("IP یک گوشی فعال را درست وارد کنید")
+            toast("اول با دکمهٔ «اتصال آسان آیفون» گوشی را وصل کن")
             return
         }
         RouteService.resetError()
         val intent = Intent(this, RouteService::class.java).setAction(RouteService.ACTION_START)
+            .putExtra("applyPair", applyPair)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent)
         } else {
@@ -331,14 +377,6 @@ class MainActivity : Activity() {
                 }
             }
         }.start()
-    }
-
-    private fun copyText(view: TextView) {
-        val text = view.text.toString()
-        if (text.isEmpty() || text == "—") return
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("PAC", text))
-        toast("نشانی PAC کپی شد")
     }
 
     private fun toast(message: String) {

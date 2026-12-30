@@ -86,10 +86,10 @@ class HttpProxyGate(
             up.getOutputStream().flush()
             client.soTimeout = 0
 
-            val down = Thread({ pump(up, client) }, "family-route-proxy-down")
+            val down = Thread({ pump(up.getInputStream(), client) }, "family-route-proxy-down")
             down.isDaemon = true
             down.start()
-            pump(client, up)
+            pump(input, up)
             try {
                 down.join(10_000)
             } catch (_: InterruptedException) {
@@ -107,10 +107,9 @@ class HttpProxyGate(
         }
     }
 
-    private fun pump(from: Socket, to: Socket) {
+    private fun pump(ins: InputStream, to: Socket) {
         try {
             val buf = ByteArray(16 * 1024)
-            val ins = from.getInputStream()
             val outs = to.getOutputStream()
             while (true) {
                 val n = ins.read(buf)
