@@ -188,11 +188,16 @@ class RouteService : Service() {
             Notification.Builder(this)
         }
         val intent = Intent(this, MainActivity::class.java)
+        val immutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_IMMUTABLE
+        } else {
+            0
+        }
         val pending = PendingIntent.getActivity(
             this,
             0,
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or immutableFlag
         )
         return builder
             .setContentTitle("Family Route")
