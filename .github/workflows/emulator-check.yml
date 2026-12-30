@@ -1,0 +1,29 @@
+name: Emulator Install Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install emulator packages
+        run: sdkmanager "platform-tools" "emulator" "system-images;android-30;google_apis;x86_64"
+
+      - name: Install APK on Android 11 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            curl -fL -o FamilyRoute.apk https://github.com/arshya-dotcom/FamilyRoute/releases/download/v1.4.4/FamilyRoute.apk
+            adb install -r FamilyRoute.apk
+            adb shell pm list packages | grep familyroute
+            adb shell am start -n ir.familyroute.app/.MainActivity
+            sleep 4
+            adb logcat -d -t 500 | grep -E "AndroidRuntime|FATAL EXCEPTION|familyroute" || true
