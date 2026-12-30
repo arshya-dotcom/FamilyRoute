@@ -76,10 +76,12 @@ object ConfigStore {
             .apply()
     }
 
+    fun devices(c: Context) = (1..prefs(c).getInt("device_count", 2)).map { device(c, it) }
+
     fun device(c: Context, index: Int): Device {
         val p = prefs(c)
         val prefix = "d$index"
-        val defaultName = if (index == 1) "گوشی من" else "گوشی مادر"
+        val defaultName = when (index) { 1 -> "گوشی من"; 2 -> "گوشی مادر"; else -> "گوشی $index" }
         val defaultIp = ""
         val name = p.getString(prefix + "_name", defaultName) ?: defaultName
         val ip = p.getString(prefix + "_ip", defaultIp) ?: defaultIp
@@ -103,6 +105,7 @@ object ConfigStore {
         if (existing.isNullOrEmpty()) {
             editor.putString(prefix + "_token", UUID.randomUUID().toString().replace("-", "").take(16))
         }
+        if (enabled && index > p.getInt("device_count", 2)) editor.putInt("device_count", index)
         editor.apply()
     }
 }

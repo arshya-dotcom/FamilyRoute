@@ -40,13 +40,37 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Build standalone Android 5 ARM32 package
+        run: |
+          gradle assembleDebug -PlegacyArm=true --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk FamilyRoute-ARM32.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging FamilyRoute-ARM32.apk > "$RUNNER_TEMP/arm32.txt"
+          grep -q "^sdkVersion:'21'" "$RUNNER_TEMP/arm32.txt"
+          grep -Eq "^native-code: 'armeabi-v7a'[[:space:]]*$" "$RUNNER_TEMP/arm32.txt"
+          "$tools/apksigner" verify --min-sdk-version 21 --max-sdk-version 22 --verbose FamilyRoute-ARM32.apk
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Show signing certificate
+      - name: Check Android 5 package and signature before upload
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs \
-            app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA-256|DN" || true
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -E '^(sdkVersion|native-code):' "$RUNNER_TEMP/badging.txt"
+          grep -q "^sdkVersion:'21'" "$RUNNER_TEMP/badging.txt"
+          grep -q "^native-code:.*'armeabi-v7a'" "$RUNNER_TEMP/badging.txt"
+          "$tools/apksigner" verify --min-sdk-version 21 --max-sdk-version 22 --verbose --print-certs "$apk"
+          "$tools/apksigner" verify "$apk"
+
+      - name: Upload ARM32 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FamilyRoute-ARM32
+          path: FamilyRoute-ARM32.apk
+          if-no-files-found: error
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -64,9 +88,9 @@ jobs:
           if [ -z "$RELEASE_TAG" ]; then RELEASE_TAG="$GITHUB_REF_NAME"; fi
           cp app/build/outputs/apk/debug/app-debug.apk FamilyRoute.apk
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" FamilyRoute.apk --clobber
+            gh release upload "$RELEASE_TAG" FamilyRoute.apk FamilyRoute-ARM32.apk --clobber
           else
-            gh release create "$RELEASE_TAG" FamilyRoute.apk \
+            gh release create "$RELEASE_TAG" FamilyRoute.apk FamilyRoute-ARM32.apk \
               --target "$GITHUB_SHA" \
               --title "Family Route $RELEASE_TAG" \
               --notes "Debug APK for installing Family Route on an Android tablet. Android will ask you to confirm installation."

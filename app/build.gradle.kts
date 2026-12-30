@@ -63,15 +63,18 @@ android {
         applicationId = "ir.familyroute.app"
         minSdk = 21
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.4.0"
+        versionCode = 8
+        versionName = "1.4.1"
         ndk {
-            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
+            val legacyArm = providers.gradleProperty("legacyArm").orNull == "true"
+            abiFilters.addAll(if (legacyArm) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64"))
         }
     }
 
     signingConfigs {
         create("sharedDebug") {
+            enableV1Signing = true
+            enableV2Signing = true
             storeFile = debugKeystoreFile.get().asFile
             storePassword = "android"
             keyAlias = "androiddebugkey"

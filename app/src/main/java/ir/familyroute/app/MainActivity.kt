@@ -68,9 +68,15 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnStart).setOnClickListener { startRoute() }
         findViewById<Button>(R.id.btnStop).setOnClickListener { stopRoute() }
 
+        findViewById<Button>(R.id.addPhone).setOnClickListener {
+            val devices = ConfigStore.devices(this)
+            val next = devices.firstOrNull { !it.enabled }?.index ?: (devices.size + 1)
+            pair(next)
+        }
         findViewById<Button>(R.id.quickPair).setOnClickListener {
-            android.app.AlertDialog.Builder(this).setTitle("کدام آیفون را وصل می‌کنی؟")
-                .setItems(arrayOf("گوشی ۱", "گوشی ۲")) { _, i -> pair(i + 1) }.show()
+            val names = ConfigStore.devices(this).map { "${it.index} — ${it.name}" }.toTypedArray()
+            android.app.AlertDialog.Builder(this).setTitle("کدام گوشی را وصل می‌کنی؟")
+                .setItems(names) { _, i -> pair(i + 1) }.show()
         }
         requestNotificationPermission()
         ConfigStore.clearLegacyManualIps(this)
@@ -123,13 +129,15 @@ class MainActivity : Activity() {
     }
 
     private fun loadPacUrls() {
+        findViewById<TextView>(R.id.extraPhones).text = ConfigStore.devices(this).drop(2)
+            .joinToString("\n") { "${it.name}: ${deviceStatus(it)}" }
         tvD1Pac.text = deviceStatus(ConfigStore.device(this, 1))
         tvD2Pac.text = deviceStatus(ConfigStore.device(this, 2))
     }
 
     private fun deviceStatus(d: ConfigStore.Device): String {
         return if (d.enabled && V2RayConfigBuilder.isValidIpv4(d.ip)) {
-            "وصل شده — IP: ${d.ip}"
+            "ثبت شده — IP: ${d.ip}"
         } else {
             "هنوز وصل نشده — از دکمهٔ «اتصال آسان آیفون» استفاده کن"
         }
@@ -186,12 +194,16 @@ class MainActivity : Activity() {
                                 .setMessage("فقط اگر همین کد را در Safari می‌بینی، جایگزینی گوشی $index را تأیید کن. سرویس دوباره راه‌اندازی می‌شود.")
                                 .setNegativeButton("لغو", null)
                                 .setPositiveButton("تأیید و اتصال") { _, _ ->
-                                    val other = ConfigStore.device(this, if (index == 1) 2 else 1)
+                                    val duplicate = ConfigStore.devices(this).any { it.index != index && it.enabled && it.ip == ip }
                                     if (RouteService.tabletIp() != host) toast("شبکه عوض شد؛ دوباره وصل کن")
-                                    else if (other.enabled && V2RayConfigBuilder.isValidIpv4(other.ip) && other.ip.trim() == ip) toast("این آیفون در بخش گوشی دیگر ثبت شده است")
+                                    else if (duplicate) toast("این گوشی قبلاً ثبت شده است")
                                     else {
                                         val current = ConfigStore.device(this, index)
-                                        val name = (if (index == 1) etD1Name else etD2Name).text.toString().trim().ifEmpty { current.name }
+                                        val name = when (index) {
+                                            1 -> etD1Name.text.toString()
+                                            2 -> etD2Name.text.toString()
+                                            else -> current.name
+                                        }.trim().ifEmpty { current.name }
                                         ConfigStore.saveDevice(this, index, name, ip, true)
                                         loadPacUrls()
                                         startRoute(true)
@@ -212,10 +224,7 @@ class MainActivity : Activity() {
             toast("اول کانفیگ V2Ray را وارد کنید یا از سابسکریپشن سرور انتخاب کنید")
             return
         }
-        val d1 = ConfigStore.device(this, 1)
-        val d2 = ConfigStore.device(this, 2)
-        val anyValid = (d1.enabled && V2RayConfigBuilder.isValidIpv4(d1.ip)) ||
-            (d2.enabled && V2RayConfigBuilder.isValidIpv4(d2.ip))
+        val anyValid = ConfigStore.devices(this).any { it.enabled && V2RayConfigBuilder.isValidIpv4(it.ip) }
         if (!anyValid) {
             toast("اول با دکمهٔ «اتصال آسان آیفون» گوشی را وصل کن")
             return

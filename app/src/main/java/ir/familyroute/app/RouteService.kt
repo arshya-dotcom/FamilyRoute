@@ -101,7 +101,7 @@ class RouteService : Service() {
         try {
             val configText = ConfigStore.effectiveConfigText(this)
             if (configText.isBlank()) throw V2RayConfigBuilder.BuildException("کانفیگ V2Ray یا سرور انتخاب‌شده لازم است")
-            val devices = listOf(ConfigStore.device(this, 1), ConfigStore.device(this, 2))
+            val devices = ConfigStore.devices(this)
             val coreConfig = V2RayConfigBuilder.buildCoreConfig(configText, devices)
 
             val ipToUpstream = HashMap<String, Int>()
@@ -214,9 +214,7 @@ class RouteService : Service() {
     }
 
     private fun updateNotification(text: String) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.notify(NOTIFICATION_ID, buildNotification(text))
-        }
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(NOTIFICATION_ID, buildNotification(text))
     }
 }
