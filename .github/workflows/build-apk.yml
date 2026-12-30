@@ -49,11 +49,15 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -E '^(sdkVersion|native-code):' "$RUNNER_TEMP/badging.txt"
+          grep -E '^(package|sdkVersion|targetSdkVersion|native-code|application-debuggable|application-testOnly|launchable-activity):' "$RUNNER_TEMP/badging.txt" || true
           grep -q "^sdkVersion:'21'" "$RUNNER_TEMP/badging.txt"
           grep -q "^native-code:.*'armeabi-v7a'" "$RUNNER_TEMP/badging.txt"
-          "$tools/apksigner" verify --min-sdk-version 21 --max-sdk-version 22 --verbose --print-certs "$apk"
+          "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
+          grep -E 'A: android:(debuggable|testOnly|foregroundServiceType|installLocation|minSdkVersion|targetSdkVersion)' "$RUNNER_TEMP/manifest.txt" || true
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | grep -E 'Verifies|Verified using|Number of signers|Signer #1' || true
+          "$tools/apksigner" verify --min-sdk-version 21 --max-sdk-version 22 --verbose "$apk" >/dev/null
           "$tools/apksigner" verify "$apk"
+          keytool -list -v -keystore app/build/signing/debug.keystore -storepass android | grep -E 'Alias name|Entry type|Owner|Issuer|Valid from|Signature algorithm name' | head -n 20 || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
