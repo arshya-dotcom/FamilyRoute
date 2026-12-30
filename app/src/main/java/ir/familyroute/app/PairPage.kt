@@ -15,7 +15,7 @@ class PairPage(private val host: String, private val pac: String) : java.io.Clos
     override fun close() = listener.close()
 
     fun serve(ready: (String) -> Unit, found: (String, Int) -> Unit) {
-        listener.bind(InetSocketAddress(host, 8082))
+        listener.bind(InetSocketAddress("0.0.0.0", 8082))
         ready("http://$host:8082$path")
         while (!listener.isClosed) {
             val left = deadline - SystemClock.elapsedRealtime()

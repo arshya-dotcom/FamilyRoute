@@ -63,8 +63,8 @@ android {
         applicationId = "ir.familyroute.app"
         minSdk = 21
         targetSdk = 34
-        versionCode = 11
-        versionName = "1.4.4"
+        versionCode = 12
+        versionName = "1.4.5"
         ndk {
             // One universal APK for every device: armeabi-v7a covers old 32-bit
             // phones, arm64-v8a modern ones, x86/x86_64 emulators and tablets.

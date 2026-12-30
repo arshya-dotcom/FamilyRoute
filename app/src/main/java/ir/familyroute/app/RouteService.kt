@@ -71,10 +71,14 @@ class RouteService : Service() {
     @Volatile
     private var starting = false
 
+    @Volatile
+    private var cancelled = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            stopRouting()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -83,6 +87,8 @@ class RouteService : Service() {
         if (running && !starting && intent?.getBooleanExtra("applyPair", false) == true) {
             gate?.stop()
             pac?.stop()
+            gate = null
+            pac = null
             running = false
         }
         if (running) {
@@ -91,6 +97,7 @@ class RouteService : Service() {
             return START_NOT_STICKY
         }
         if (starting) return START_NOT_STICKY
+        cancelled = false
         lastError = null
         starting = true
         worker = Thread({ startRouting() }, "family-route-start").also { it.start() }
@@ -123,6 +130,10 @@ class RouteService : Service() {
 
             Core.stop()
             Core.start(this, coreConfig)
+            if (cancelled) {
+                Core.stop()
+                return
+            }
 
             gate = HttpProxyGate(V2RayConfigBuilder.GATE_PORT, ipToUpstream).also { it.start() }
             pac = PacServer(
@@ -133,23 +144,31 @@ class RouteService : Service() {
                 V2RayConfigBuilder.GATE_PORT,
                 V2RayConfigBuilder.TUNNEL_DOMAINS
             ).also { it.start() }
+            if (cancelled) {
+                stopRouting()
+                return
+            }
 
             running = true
             starting = false
             updateNotification("فعال — $hostIp")
         } catch (t: Throwable) {
             starting = false
-            lastError = t.message ?: t.javaClass.simpleName
+            if (!cancelled) lastError = t.message ?: t.javaClass.simpleName
             stopRouting()
-            try {
-                updateNotification("خطا: $lastError")
-            } catch (_: Exception) {
+            if (lastError != null) {
+                try {
+                    updateNotification("خطا: $lastError")
+                } catch (_: Exception) {
+                }
             }
             stopSelf()
         }
     }
 
     private fun stopRouting() {
+        cancelled = true
+        starting = false
         try {
             gate?.stop()
         } catch (_: Exception) {

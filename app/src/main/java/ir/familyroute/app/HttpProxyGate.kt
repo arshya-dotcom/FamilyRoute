@@ -29,7 +29,7 @@ class HttpProxyGate(
         running = true
         val s = ServerSocket()
         s.reuseAddress = true
-        s.bind(InetSocketAddress(port))
+        s.bind(InetSocketAddress("0.0.0.0", port))
         server = s
         pool = Executors.newCachedThreadPool()
         Thread({ acceptLoop() }, "family-route-proxy-accept").start()

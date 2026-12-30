@@ -166,12 +166,15 @@ class MainActivity : Activity() {
 
     private var pairing: android.app.AlertDialog? = null
 
-    override fun onStop() {
+    override fun onDestroy() {
         pairing?.dismiss()
-        super.onStop()
+        pairing = null
+        super.onDestroy()
     }
 
     private fun pair(index: Int) {
+        pairing?.dismiss()
+        pairing = null
         val host = RouteService.tabletIp()
         if (host.isBlank()) return toast("تبلت را به وای‌فای آیفون وصل کن")
         if (etConfig.text.isBlank() && ConfigStore.effectiveConfigText(this).isBlank())
@@ -181,7 +184,10 @@ class MainActivity : Activity() {
             .setMessage("در حال آماده‌سازی…").setNegativeButton("لغو", null).show()
         pairing = dialog
         val page = PairPage(host, url)
-        dialog.setOnDismissListener { page.close() }
+        dialog.setOnDismissListener {
+            page.close()
+            if (pairing === dialog) pairing = null
+        }
         Thread {
             try {
                 page.use {

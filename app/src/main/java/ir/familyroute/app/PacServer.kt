@@ -45,7 +45,7 @@ class PacServer(
         running = true
         val s = ServerSocket()
         s.reuseAddress = true
-        s.bind(InetSocketAddress(port))
+        s.bind(InetSocketAddress("0.0.0.0", port))
         server = s
         Thread({ acceptLoop() }, "family-route-pac-accept").start()
     }
