@@ -63,8 +63,8 @@ android {
         applicationId = "ir.familyroute.app"
         minSdk = 21
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.4.1"
+        versionCode = 9
+        versionName = "1.4.2"
         ndk {
             val legacyArm = providers.gradleProperty("legacyArm").orNull == "true"
             abiFilters.addAll(if (legacyArm) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64"))

@@ -53,6 +53,14 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
+      - name: Build tiny install test APK
+        run: |
+          gradle :installtest:assembleDebug --no-daemon
+          cp installtest/build/outputs/apk/debug/app-debug.apk InstallTest.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging InstallTest.apk | grep -E '^(package|sdkVersion):'
+          "$tools/apksigner" verify --min-sdk-version 21 --max-sdk-version 22 --verbose InstallTest.apk
+
       - name: Check Android 5 package and signature before upload
         run: |
           set -euo pipefail
@@ -79,19 +87,33 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+      - name: Upload install test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: InstallTest-apk
+          path: InstallTest.apk
+          if-no-files-found: error
+
       - name: Publish APK release
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '') || github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          if [ -z "$RELEASE_TAG" ]; then RELEASE_TAG="$GITHUB_REF_NAME"; fi
+          if [ -z "$RELEASE_TAG" ]; then
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              RELEASE_TAG="$GITHUB_REF_NAME"
+            else
+              VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | sed 's/.*"\(.*\)"/\1/')
+              RELEASE_TAG="v$VERSION"
+            fi
+          fi
           cp app/build/outputs/apk/debug/app-debug.apk FamilyRoute.apk
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" FamilyRoute.apk FamilyRoute-ARM32.apk --clobber
+            gh release upload "$RELEASE_TAG" FamilyRoute.apk FamilyRoute-ARM32.apk InstallTest.apk --clobber
           else
-            gh release create "$RELEASE_TAG" FamilyRoute.apk FamilyRoute-ARM32.apk \
+            gh release create "$RELEASE_TAG" FamilyRoute.apk FamilyRoute-ARM32.apk InstallTest.apk \
               --target "$GITHUB_SHA" \
               --title "Family Route $RELEASE_TAG" \
-              --notes "Debug APK for installing Family Route on an Android tablet. Android will ask you to confirm installation."
+              --notes "Debug APK for installing Family Route on an Android tablet. Android will ask you to confirm installation. InstallTest.apk is a tiny APK with the same signing and SDK settings; install it first if FamilyRoute.apk fails to install."
           fi
