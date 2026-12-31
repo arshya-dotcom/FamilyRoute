@@ -41,7 +41,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build release APK
-        run: gradle assembleRelease --no-daemon
+        run: gradle :app:assembleRelease :installer:assembleRelease --no-daemon
 
       - name: Check Android 5 package and signature before upload
         run: |
@@ -58,6 +58,9 @@ jobs:
           "$tools/apksigner" verify --min-sdk-version 21 --max-sdk-version 22 --verbose "$apk" >/dev/null
           "$tools/apksigner" verify "$apk"
           keytool -list -v -keystore app/build/signing/debug.keystore -storepass android | grep -E 'Alias name|Entry type|Owner|Issuer|Valid from|Signature algorithm name' | head -n 20 || true
+          installer_apk=installer/build/outputs/apk/release/installer-release.apk
+          "$tools/aapt" dump badging "$installer_apk" | grep -E '^(package|sdkVersion|targetSdkVersion):'
+          "$tools/apksigner" verify "$installer_apk"
 
       - name: Install the exact APK on Android 11 before publishing
         timeout-minutes: 12
@@ -87,12 +90,17 @@ jobs:
           done
           adb install --no-streaming "$apk"
           adb shell pm path ir.familyroute.route | grep '^package:'
+          installer_apk=installer/build/outputs/apk/release/installer-release.apk
+          adb install --no-streaming "$installer_apk"
+          adb shell pm path ir.familyroute.installer | grep '^package:'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FamilyRoute-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            installer/build/outputs/apk/release/installer-release.apk
           if-no-files-found: error
 
       - name: Publish APK release
@@ -110,11 +118,12 @@ jobs:
             fi
           fi
           cp app/build/outputs/apk/release/app-release.apk FamilyRoute.apk
+          cp installer/build/outputs/apk/release/installer-release.apk Installer.apk
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" FamilyRoute.apk --clobber
+            gh release upload "$RELEASE_TAG" FamilyRoute.apk Installer.apk --clobber
           else
-            gh release create "$RELEASE_TAG" FamilyRoute.apk \
+            gh release create "$RELEASE_TAG" FamilyRoute.apk Installer.apk \
               --target "$GITHUB_SHA" \
               --title "Family Route $RELEASE_TAG" \
-              --notes "Single debug APK for installing Family Route on an Android tablet (Android 5.0 and above). Android will ask you to confirm installation."
+              --notes "FamilyRoute.apk is the app for Android 5.0 and above. Installer.apk is a small helper that downloads and installs FamilyRoute on tablets whose own installer closes."
           fi
