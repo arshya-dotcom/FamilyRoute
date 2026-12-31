@@ -259,12 +259,17 @@ public class MainActivity extends Activity {
             int sessionId = installer.createSession(params);
             PackageInstaller.Session session = installer.openSession(sessionId);
             try {
-                try (InputStream in = new FileInputStream(apk);
-                     OutputStream out = session.openOutputStream()) {
-                    byte[] buffer = new byte[65536];
-                    int read;
-                    while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
-                    out.flush();
+                OutputStream out = session.openWrite("base.apk", 0, apk.length());
+                try {
+                    try (InputStream in = new FileInputStream(apk)) {
+                        byte[] buffer = new byte[65536];
+                        int read;
+                        while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+                        out.flush();
+                    }
+                    session.fsync(out);
+                } finally {
+                    out.close();
                 }
                 Intent callback = new Intent(this, InstallResultReceiver.class);
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT;
