@@ -40,18 +40,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon
 
       - name: Check Android 5 package and signature before upload
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          apk=app/build/outputs/apk/debug/app-debug.apk
+          apk=app/build/outputs/apk/release/app-release.apk
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
           grep -E '^(package|sdkVersion|targetSdkVersion|native-code|application-debuggable|application-testOnly|launchable-activity):' "$RUNNER_TEMP/badging.txt" || true
           grep -q "^sdkVersion:'21'" "$RUNNER_TEMP/badging.txt"
-          grep -q "^native-code:.*'armeabi-v7a'" "$RUNNER_TEMP/badging.txt"
+          grep -q "^native-code:.*'arm64-v8a'" "$RUNNER_TEMP/badging.txt"
           "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
           grep -E 'A: android:(debuggable|testOnly|foregroundServiceType|installLocation|minSdkVersion|targetSdkVersion)' "$RUNNER_TEMP/manifest.txt" || true
           "$tools/apksigner" verify --verbose --print-certs "$apk" | grep -E 'Verifies|Verified using|Number of signers|Signer #1' || true
@@ -63,7 +63,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          apk=app/build/outputs/apk/debug/app-debug.apk
+          apk=app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -p 4 "$apk"
           grep -q "^native-code:.*'arm64-v8a'" "$RUNNER_TEMP/badging.txt"
           image='system-images;android-30;google_apis;x86_64'
@@ -86,13 +86,13 @@ jobs:
             sleep 3
           done
           adb install --no-streaming "$apk"
-          adb shell pm path ir.familyroute.app | grep '^package:'
+          adb shell pm path ir.familyroute.route | grep '^package:'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FamilyRoute-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: FamilyRoute-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - name: Publish APK release
@@ -109,7 +109,7 @@ jobs:
               RELEASE_TAG="v$VERSION"
             fi
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk FamilyRoute.apk
+          cp app/build/outputs/apk/release/app-release.apk FamilyRoute.apk
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" FamilyRoute.apk --clobber
           else

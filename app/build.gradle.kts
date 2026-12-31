@@ -60,21 +60,17 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ir.familyroute.app"
+        applicationId = "ir.familyroute.route"
         minSdk = 21
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.4.6"
+        versionCode = 14
+        versionName = "1.4.7"
         ndk {
-            // One universal APK for every device: armeabi-v7a covers old 32-bit
-            // phones, arm64-v8a modern ones, x86/x86_64 emulators and tablets.
-            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64"))
+            // 64-bit ARM covers the tablet and current phones; x86_64 keeps the
+            // Android 11 emulator check able to launch the APK.
+            abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
         }
     }
-
-    // Load aligned native libraries directly from the APK on Android 6+.
-    // Android 5 still extracts them during installation.
-    packaging.jniLibs.useLegacyPackaging = false
 
     signingConfigs {
         create("sharedDebug") {
@@ -93,6 +89,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("sharedDebug")
         }
     }
 
