@@ -59,6 +59,24 @@ jobs:
           "$tools/apksigner" verify "$apk"
           keytool -list -v -keystore app/build/signing/debug.keystore -storepass android | grep -E 'Alias name|Entry type|Owner|Issuer|Valid from|Signature algorithm name' | head -n 20 || true
 
+      - name: Install the exact APK on Android 11 before publishing
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -p 4 "$apk"
+          grep -q "^native-code:.*'arm64-v8a'" "$RUNNER_TEMP/badging.txt"
+          image='system-images;android-30;google_apis;x86_64'
+          sdkmanager 'emulator' "$image"
+          echo no | avdmanager create avd -n installTest -k "$image"
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd installTest -no-window -no-audio -no-snapshot -gpu swiftshader_indirect &
+          trap 'adb emu kill || true' EXIT
+          adb wait-for-device
+          until [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]; do sleep 3; done
+          adb install --no-streaming "$apk"
+          adb shell pm path ir.familyroute.app | grep '^package:'
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

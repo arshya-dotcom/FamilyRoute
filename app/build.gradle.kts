@@ -63,14 +63,18 @@ android {
         applicationId = "ir.familyroute.app"
         minSdk = 21
         targetSdk = 34
-        versionCode = 12
-        versionName = "1.4.5"
+        versionCode = 13
+        versionName = "1.4.6"
         ndk {
             // One universal APK for every device: armeabi-v7a covers old 32-bit
             // phones, arm64-v8a modern ones, x86/x86_64 emulators and tablets.
             abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64"))
         }
     }
+
+    // Load aligned native libraries directly from the APK on Android 6+.
+    // Android 5 still extracts them during installation.
+    packaging.jniLibs.useLegacyPackaging = false
 
     signingConfigs {
         create("sharedDebug") {
